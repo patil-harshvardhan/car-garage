@@ -10,6 +10,9 @@ export default function useFetchRegistration() {
     try {
       const res = await fetch("/api/vehicle-enquiry/v1/vehicles", {
         method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
         body: JSON.stringify({
           registrationNumber,
         }),
