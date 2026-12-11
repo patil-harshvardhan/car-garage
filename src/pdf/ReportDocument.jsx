@@ -234,10 +234,22 @@ const styles = StyleSheet.create({
 
   statusBanner: {
     borderWidth: 1,
-    borderLeftWidth: 5,
     borderRadius: 4,
-    padding: 10,
     marginBottom: 8,
+    flexDirection: "row",
+    alignItems: "stretch",
+  },
+  // A solid strip instead of a one-sided border: react-pdf strokes per-side
+  // borders twice and clips them into wedges, which shows as a seam at the
+  // rounded corners.
+  statusAccent: {
+    width: 5,
+    borderTopLeftRadius: 3,
+    borderBottomLeftRadius: 3,
+  },
+  statusBody: {
+    flex: 1,
+    padding: 10,
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
@@ -295,11 +307,20 @@ const styles = StyleSheet.create({
   testCard: {
     borderWidth: 1,
     borderColor: COLORS.line,
-    borderLeftWidth: 5,
     borderRadius: 3,
+    marginBottom: 5,
+    flexDirection: "row",
+    alignItems: "stretch",
+  },
+  testAccent: {
+    width: 5,
+    borderTopLeftRadius: 2,
+    borderBottomLeftRadius: 2,
+  },
+  testBody: {
+    flex: 1,
     paddingVertical: 6,
     paddingHorizontal: 8,
-    marginBottom: 5,
   },
   testHeader: {
     flexDirection: "row",
@@ -308,8 +329,12 @@ const styles = StyleSheet.create({
   },
   testDate: { fontSize: 9.5, fontWeight: "bold" },
   testMeta: { fontSize: 7.5, color: COLORS.muted, marginTop: 2 },
-  pill: { borderRadius: 8, paddingVertical: 2, paddingHorizontal: 8 },
-  pillText: { fontSize: 7, fontWeight: "bold" },
+  // Uppercase labels never reach the descender, so symmetric padding looks
+  // bottom-heavy. Keep the same total height but shift the text down.
+  pill: { borderRadius: 8, paddingTop: 2.75, paddingBottom: 1.25, paddingHorizontal: 8 },
+  // The inherited line box was computed from the page font size, so labels sat
+  // high. A line height relative to the label size centres them.
+  pillText: { fontSize: 7, fontWeight: "bold", lineHeight: 1.35 },
   testNumber: { fontSize: 7, color: COLORS.muted, marginTop: 3 },
   defectRow: {
     flexDirection: "row",
@@ -319,11 +344,12 @@ const styles = StyleSheet.create({
   badge: {
     width: 54,
     borderRadius: 2,
-    paddingVertical: 2,
+    paddingTop: 2.75,
+    paddingBottom: 1.25,
     alignItems: "center",
     marginRight: 6,
   },
-  badgeText: { fontSize: 6, fontWeight: "bold" },
+  badgeText: { fontSize: 6, fontWeight: "bold", lineHeight: 1.35 },
   defectText: { flex: 1, fontSize: 8, color: COLORS.body, lineHeight: 1.35 },
   recurringItem: {
     fontSize: 8,
@@ -444,55 +470,60 @@ function TestEntry({ test }) {
     .join(" | ");
 
   return (
-    <View
-      style={[styles.testCard, { borderLeftColor: test.passed ? COLORS.green : COLORS.red }]}
-      wrap={breakable ? true : false}
-    >
-      <View style={styles.testHeader} minPresenceAhead={44}>
-        <View style={{ flex: 1, paddingRight: 8 }}>
-          <Text style={styles.testDate}>{text(test.completedDateLabel)}</Text>
-          <Text style={styles.testMeta}>{text(meta)}</Text>
+    <View style={styles.testCard} wrap={breakable ? true : false}>
+      <View
+        style={[
+          styles.testAccent,
+          { backgroundColor: test.passed ? COLORS.green : COLORS.red },
+        ]}
+      />
+      <View style={styles.testBody}>
+        <View style={styles.testHeader} minPresenceAhead={44}>
+          <View style={{ flex: 1, paddingRight: 8 }}>
+            <Text style={styles.testDate}>{text(test.completedDateLabel)}</Text>
+            <Text style={styles.testMeta}>{text(meta)}</Text>
+          </View>
+          <View style={[styles.pill, { backgroundColor: resultBg }]}>
+            <Text style={[styles.pillText, { color: resultText }]}>
+              {test.passed ? "PASS" : "FAIL"}
+            </Text>
+          </View>
         </View>
-        <View style={[styles.pill, { backgroundColor: resultBg }]}>
-          <Text style={[styles.pillText, { color: resultText }]}>
-            {test.passed ? "PASS" : "FAIL"}
-          </Text>
-        </View>
-      </View>
 
-      <Text style={styles.testNumber}>
-        {text(
-          `Test no. ${test.motTestNumber || "N/A"}${
-            test.location ? ` | ${test.location}` : ""
-          }`
-        )}
-      </Text>
+        <Text style={styles.testNumber}>
+          {text(
+            `Test no. ${test.motTestNumber || "N/A"}${
+              test.location ? ` | ${test.location}` : ""
+            }`
+          )}
+        </Text>
 
-      {test.defects.length > 0 ? (
-        test.defects.map((defect, index) => {
-          const metaDefect =
-            DEFECT_TYPES[defect.type] || DEFECT_TYPES.ADVISORY;
-          const color =
-            DEFECT_COLORS[defect.type] || DEFECT_COLORS.ADVISORY;
+        {test.defects.length > 0 ? (
+          test.defects.map((defect, index) => {
+            const metaDefect =
+              DEFECT_TYPES[defect.type] || DEFECT_TYPES.ADVISORY;
+            const color =
+              DEFECT_COLORS[defect.type] || DEFECT_COLORS.ADVISORY;
 
-          return (
-            <View
-              key={`${defect.type}-${index}`}
-              style={styles.defectRow}
-              wrap={false}
-            >
-              <View style={[styles.badge, { backgroundColor: color.bg }]}>
-                <Text style={[styles.badgeText, { color: color.text }]}>
-                  {text(metaDefect.label).toUpperCase()}
-                </Text>
+            return (
+              <View
+                key={`${defect.type}-${index}`}
+                style={styles.defectRow}
+                wrap={false}
+              >
+                <View style={[styles.badge, { backgroundColor: color.bg }]}>
+                  <Text style={[styles.badgeText, { color: color.text }]}>
+                    {text(metaDefect.label).toUpperCase()}
+                  </Text>
+                </View>
+                <Text style={styles.defectText}>{text(defect.text)}</Text>
               </View>
-              <Text style={styles.defectText}>{text(defect.text)}</Text>
-            </View>
-          );
-        })
-      ) : (
-        <Text style={styles.testNumber}>No defects recorded.</Text>
-      )}
+            );
+          })
+        ) : (
+          <Text style={styles.testNumber}>No defects recorded.</Text>
+        )}
+      </View>
     </View>
   );
 }
@@ -554,24 +585,29 @@ function MotContent({ vehicle, mot, charts, motError }) {
       <View
         style={[
           styles.statusBanner,
-          { borderColor: statusColor, borderLeftColor: statusColor, backgroundColor: statusBg },
+          { borderColor: statusColor, backgroundColor: statusBg },
         ]}
         wrap={false}
       >
-        <View>
-          <Text style={styles.statusLabel}>MOT STATUS</Text>
-          <Text style={[styles.statusValue, { color: statusColor }]}>
-            {text(statusLabel)}
+        <View
+          style={[styles.statusAccent, { backgroundColor: statusColor }]}
+        />
+        <View style={styles.statusBody}>
+          <View>
+            <Text style={styles.statusLabel}>MOT STATUS</Text>
+            <Text style={[styles.statusValue, { color: statusColor }]}>
+              {text(statusLabel)}
+            </Text>
+            {daysNote ? (
+              <Text style={styles.statusNote}>{text(daysNote)}</Text>
+            ) : null}
+          </View>
+          <Text style={styles.statusExpiry}>
+            {expiry
+              ? `${isValid ? "Valid until" : "Expired on"}\n${formatDate(expiry)}`
+              : "No expiry date available"}
           </Text>
-          {daysNote ? (
-            <Text style={styles.statusNote}>{text(daysNote)}</Text>
-          ) : null}
         </View>
-        <Text style={styles.statusExpiry}>
-          {expiry
-            ? `${isValid ? "Valid until" : "Expired on"}\n${formatDate(expiry)}`
-            : "No expiry date available"}
-        </Text>
       </View>
 
       {mot.vehicle ? (
