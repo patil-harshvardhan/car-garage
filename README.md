@@ -103,7 +103,14 @@ If the MOT credentials are missing, the MOT section shows a clear
 - `vite.config.mjs` mirrors the MOT endpoint for local development, so
   `npm run dev` works without `vercel dev`.
 - `src/utils/mot.js` normalises the response and computes the report statistics.
-- `src/utils/downloadPdf.js` captures the report sections and lays them out on A4.
+- `src/utils/downloadPdf.js` captures the three chart plots and builds the PDF
+  with `src/pdf/ReportDocument.jsx`. The renderer is loaded on demand.
+
+## Documentation
+
+- [MOT history report and PDF verification](open-code-docs/mot-history-report-and-pdf.md)
+  — how the report and PDF are built, the decisions behind them, and the checks
+  used to verify pagination, selectable text and layout.
 
 ## Fixes done and Updates
 
