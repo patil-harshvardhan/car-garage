@@ -16,6 +16,9 @@ and download the whole report as a PDF.
   - Defects grouped by severity, plus the most recurring defects.
   - Colour-coded test timeline (green = pass, red = fail).
 - One-click PDF download of the report.
+  - Real, selectable text (not a screenshot), with clean page breaks.
+  - Manufacturer logo from the car-logos-dataset, with a safe fallback.
+  - Charts are embedded as images; all labels, values and test rows are text.
 - Mobile-friendly, with loading and error states for each API.
 
 ## The Task
@@ -58,6 +61,15 @@ gated by `import.meta.env.DEV` and is excluded from production builds.
 npm run dev
 # open http://localhost:5173/preview
 ```
+
+### PDF report
+
+The download is built with `@react-pdf/renderer`, which is loaded on demand.
+Only the three chart plots are rasterised; every label, value, defect and test
+row is real PDF text. Test entries and defect lines are kept whole across page
+breaks. Brand logos are fetched from the pinned
+[car-logos-dataset](https://github.com/filippofilip95/car-logos-dataset) CDN and
+cached; an unknown make or a failed request falls back to a neutral car icon.
 
 ### Environment variables
 

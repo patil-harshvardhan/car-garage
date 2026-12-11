@@ -13,10 +13,7 @@ export default function DefectBreakdown({ data, topDefects }) {
   const hasData = Array.isArray(data) && data.length > 0;
 
   return (
-    <div
-      data-pdf-section
-      className="rounded-lg border border-gray-200 bg-white p-4"
-    >
+    <div className="rounded-lg border border-gray-200 bg-white p-4">
       <h4 className="font-semibold text-gray-800">Defects by severity</h4>
       <p className="mb-4 text-xs text-gray-500">
         Every defect recorded across all MOT tests, grouped by severity.
@@ -24,6 +21,7 @@ export default function DefectBreakdown({ data, topDefects }) {
 
       {hasData ? (
         <div
+          data-pdf-chart="defects"
           className="w-full"
           style={{ height: Math.max(200, data.length * 44) }}
         >

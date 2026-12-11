@@ -5,10 +5,7 @@ export default function MotHistoryList({ tests }) {
   if (!Array.isArray(tests) || tests.length === 0) return null;
 
   return (
-    <div
-      data-pdf-section
-      className="overflow-hidden rounded-lg border border-gray-200 bg-white"
-    >
+    <div className="overflow-hidden rounded-lg border border-gray-200 bg-white">
       <div className="border-b border-gray-200 p-4">
         <h4 className="font-semibold text-gray-800">Test history</h4>
         <p className="text-xs text-gray-500">

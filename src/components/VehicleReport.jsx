@@ -1,4 +1,4 @@
-import React, { useRef, useState } from "react";
+import React, { useMemo, useRef, useState } from "react";
 import {
   FaCar,
   FaCheckCircle,
@@ -14,7 +14,9 @@ import {
   FaCalendarAlt,
 } from "react-icons/fa";
 import MotSection from "./mot/MotSection";
+import BrandLogo from "./BrandLogo";
 import { downloadPdf } from "../utils/downloadPdf";
+import { normaliseMotHistory } from "../utils/mot";
 
 export default function VehicleReport({
   vehicle,
@@ -28,22 +30,26 @@ export default function VehicleReport({
   const [exporting, setExporting] = useState(false);
   const pdfDisabled = exporting || motLoading;
 
+  const normalisedMot = useMemo(
+    () => (mot ? normaliseMotHistory(mot) : null),
+    [mot]
+  );
+
   const handleDownloadPdf = async () => {
     if (!reportRef.current || pdfDisabled) return;
 
     setExporting(true);
     try {
-      // Give charts a frame to settle before capturing.
+      // Give charts a frame to settle before capturing them.
       await new Promise((resolve) =>
         requestAnimationFrame(() => requestAnimationFrame(resolve))
       );
 
-      const sections = Array.from(
-        reportRef.current.querySelectorAll("[data-pdf-section]")
-      );
-
       await downloadPdf({
-        sections: sections.length ? sections : [reportRef.current],
+        vehicle,
+        mot: normalisedMot,
+        motError,
+        root: reportRef.current,
         filename,
       });
     } catch (err) {
@@ -84,19 +90,24 @@ export default function VehicleReport({
         ref={reportRef}
         className="mt-4 rounded-lg bg-white p-4 shadow-lg sm:p-6"
       >
-        <header data-pdf-section className="mb-6 border-b border-gray-200 pb-6">
-          <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
-            <div>
-              <p className="text-xs font-semibold uppercase tracking-[0.2em] text-blue-600">
-                Vehicle report
-              </p>
-              <h1 className="text-3xl font-bold text-gray-900">
-                {vehicle.make}
-                {mot?.model ? ` ${mot.model}` : ""}
-              </h1>
-              <p className="text-lg tracking-widest text-gray-600">
-                {vehicle.registrationNumber}
-              </p>
+        <header className="mb-6 border-b border-gray-200 pb-6">
+          <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+            <div className="flex items-center gap-4">
+              <BrandLogo make={vehicle.make} />
+              <div>
+                <p className="text-xs font-semibold uppercase tracking-[0.2em] text-blue-600">
+                  Vehicle report
+                </p>
+                <h1 className="text-3xl font-bold text-gray-900">
+                  {vehicle.make}
+                  {normalisedMot?.vehicle?.model
+                    ? ` ${normalisedMot.vehicle.model}`
+                    : ""}
+                </h1>
+                <p className="text-lg tracking-widest text-gray-600">
+                  {vehicle.registrationNumber}
+                </p>
+              </div>
             </div>
             <p className="text-xs text-gray-500">
               Generated {new Date().toLocaleString("en-GB")}
@@ -104,10 +115,7 @@ export default function VehicleReport({
           </div>
         </header>
 
-        <div
-          data-pdf-section
-          className="grid grid-cols-1 gap-6 md:grid-cols-2"
-        >
+        <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
           <DetailCard
             icon={<FaGasPump className="text-green-500" />}
             title="Fuel Type"
@@ -142,7 +150,7 @@ export default function VehicleReport({
           />
         </div>
 
-        <div data-pdf-section className="mt-6 space-y-6">
+        <div className="mt-6 space-y-6">
           <TaxStatusCard vehicle={vehicle} />
 
           <div className="rounded-lg bg-gray-100 p-4">
@@ -188,7 +196,7 @@ export default function VehicleReport({
         </div>
 
         <MotSection
-          raw={mot}
+          mot={normalisedMot}
           vehicle={vehicle}
           loading={motLoading}
           error={motError}

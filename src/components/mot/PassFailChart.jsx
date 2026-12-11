@@ -14,17 +14,14 @@ export default function PassFailChart({ data }) {
   const hasData = Array.isArray(data) && data.length > 0;
 
   return (
-    <div
-      data-pdf-section
-      className="rounded-lg border border-gray-200 bg-white p-4"
-    >
+    <div className="rounded-lg border border-gray-200 bg-white p-4">
       <h4 className="font-semibold text-gray-800">Test results by year</h4>
       <p className="mb-4 text-xs text-gray-500">
         Green = pass, red = fail. Stacked by test year.
       </p>
 
       {hasData ? (
-        <div className="h-72 w-full">
+        <div data-pdf-chart="passfail" className="h-72 w-full">
           <ResponsiveContainer width="100%" height="100%">
             <BarChart
               data={data}

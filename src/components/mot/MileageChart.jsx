@@ -54,17 +54,14 @@ export default function MileageChart({ data, anomalies }) {
   const hasData = Array.isArray(data) && data.length > 0;
 
   return (
-    <div
-      data-pdf-section
-      className="rounded-lg border border-gray-200 bg-white p-4"
-    >
+    <div className="rounded-lg border border-gray-200 bg-white p-4">
       <h4 className="font-semibold text-gray-800">Mileage over time</h4>
       <p className="mb-4 text-xs text-gray-500">
         Odometer readings recorded at each MOT test. Green = pass, red = fail.
       </p>
 
       {hasData ? (
-        <div className="h-72 w-full">
+        <div data-pdf-chart="mileage" className="h-72 w-full">
           <ResponsiveContainer width="100%" height="100%">
             <LineChart
               data={data}

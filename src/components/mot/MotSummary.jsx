@@ -86,7 +86,7 @@ export default function MotSummary({ vehicle, mot, loading }) {
     recall === "yes" ? "red" : recall === "no" ? "green" : "default";
 
   return (
-    <div data-pdf-section className="space-y-4">
+    <div className="space-y-4">
       <div
         className={`flex items-start gap-4 rounded-lg border p-4 ${statusTone.border} ${statusTone.bg}`}
       >
