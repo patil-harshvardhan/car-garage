@@ -1,0 +1,8 @@
+{
+  "rewrites": [
+    {
+      "source": "/car/:registrationNumber",
+      "destination": "/index.html"
+    }
+  ]
+}
