@@ -1,36 +1,130 @@
 # Car Garage
 
-
-## The Task
-
-**Integrate the project with the DVLA API** to display detailed information about saved cars.
+A UK vehicle lookup and report app built with React + Vite. Enter a registration
+to see DVLA vehicle details, full DVSA MOT history, mileage and pass/fail graphs,
+and download the whole report as a PDF.
 
 [**View Project Live**](https://car-garage-bay.vercel.app/)
 
-## Fixes done and Updates
+## Features
 
-1. Instalation: After running `npm i` noticed lot of vulnarabilities then noticed that `react-scripts` and `vite` both present. Removed `react-scripts` updated the `vite` and other pakages.
-2. Created a route for CarDetails.jsx
-3. Fixed Garage.jsx and CarDetails.jsx
-4. Styled neatly and mobile friendly
-5. CI/CD with vercel and github (Preview on Pull request, Automatic deployments from main)
-6. Save to localstorage the vaild and verified cars
-7. Error displaying and error handeling 
-8. Proxy on local dev and the vercel deployment uses serveless function to get DVLA data.
-9. Custom hook to get DVLA data.
+- DVLA vehicle details: fuel, engine, weight, CO2, colour, tax, V5C dates.
+- Full DVSA MOT history: every test, result, mileage and recorded defect.
+- Graphical report:
+  - Mileage over time (green pass / red fail markers, mileage drops flagged).
+  - Pass/fail results by year.
+  - Defects grouped by severity, plus the most recurring defects.
+  - Colour-coded test timeline (green = pass, red = fail).
+- One-click PDF download of the report.
+  - Real, selectable text (not a screenshot), with clean page breaks.
+  - Manufacturer logo from the car-logos-dataset, with a safe fallback.
+  - Charts are embedded as images; all labels, values and test rows are text.
+- Mobile-friendly, with loading and error states for each API.
 
-## Running the project 
+## The Task
 
-```bash 
-# copy .env.example to .env
+**Integrate the project with the DVLA API** to display detailed information about
+cars saved in your garage.
+
+## APIs used
+
+| API | Used for | Credentials |
+| --- | --- | --- |
+| [DVLA Vehicle Enquiry API](https://developer-portal.driver-vehicle-licensing.api.gov.uk/) | Vehicle details, tax status, basic MOT status | API key |
+| [DVSA MOT History API](https://documentation.history.mot.api.gov.uk/) | Full MOT test history, mileage and defects | OAuth2 client ID/secret + API key |
+
+The two APIs are run by different agencies, so they need separate credentials.
+
+## Setup
+
+```bash
+# copy the example env file
 cp .env.example .env
 
-# modify the .env.example with the api key
+# fill in the DVLA and DVSA credentials in .env
 
-# install 
+# install
 npm i
 
 # run dev
 npm run dev
 ```
 
+### Local report preview (no credentials needed)
+
+In development, a sample report is available at `/preview` and is also linked
+from the Garage page. It uses realistic fixtures so you can inspect the charts,
+colour coding and PDF download without DVLA or DVSA credentials. The route is
+gated by `import.meta.env.DEV` and is excluded from production builds.
+
+```bash
+npm run dev
+# open http://localhost:5173/preview
+```
+
+### PDF report
+
+The download is built with `@react-pdf/renderer`, which is loaded on demand.
+Only the three chart plots are rasterised; every label, value, defect and test
+row is real PDF text. Test entries and defect lines are kept whole across page
+breaks. Brand logos are fetched from the pinned
+[car-logos-dataset](https://github.com/filippofilip95/car-logos-dataset) CDN and
+cached; an unknown make or a failed request falls back to a neutral car icon.
+
+### Environment variables
+
+```bash
+# DVLA Vehicle Enquiry API
+VITE_API_URL=https://driver-vehicle-licensing.api.gov.uk/vehicle-enquiry/v1/vehicles
+VITE_API_KEY=
+
+# DVSA MOT History API (server-side only)
+MOT_TOKEN_URL=https://login.microsoftonline.com/<tenantId>/oauth2/v2.0/token
+MOT_CLIENT_ID=
+MOT_CLIENT_SECRET=
+MOT_SCOPE=https://tapi.dvsa.gov.uk/.default
+MOT_API_KEY=
+```
+
+`MOT_*` variables are used only by the server-side function and the Vite dev
+middleware, so they are never exposed in the browser bundle. Register for the
+MOT History API [here](https://documentation.history.mot.api.gov.uk/mot-history-api/register);
+approval usually takes about 5 working days.
+
+If the MOT credentials are missing, the MOT section shows a clear
+"MOT API not configured" message and the rest of the vehicle report still works.
+
+## How it works
+
+- `api/vehicle-enquiry/v1/vehicles.js` proxies the DVLA Vehicle Enquiry API.
+- `api/mot-history.js` proxies the DVSA MOT History API.
+- `server/motHistory.js` handles the OAuth2 client-credentials flow and caches
+  the access token for reuse.
+- `vite.config.mjs` mirrors the MOT endpoint for local development, so
+  `npm run dev` works without `vercel dev`.
+- `src/utils/mot.js` normalises the response and computes the report statistics.
+- `src/utils/downloadPdf.js` captures the three chart plots and builds the PDF
+  with `src/pdf/ReportDocument.jsx`. The renderer is loaded on demand.
+
+## Documentation
+
+- [MOT history report and PDF verification](open-code-docs/mot-history-report-and-pdf.md)
+  — how the report and PDF are built, the decisions behind them, and the checks
+  used to verify pagination, selectable text and layout.
+
+## Fixes done and Updates
+
+1. Installation: removed `react-scripts`, kept and updated Vite.
+2. Created a route for `CarDetails.jsx`.
+3. Fixed `Garage.jsx` and `CarDetails.jsx`.
+4. Styled neatly and mobile friendly.
+5. CI/CD with Vercel and GitHub (preview on pull request, automatic deployments
+   from `main`).
+6. Save valid and verified cars to `localStorage`.
+7. Error displaying and error handling.
+8. Proxy on local dev; the Vercel deployment uses serverless functions for DVLA
+   data.
+9. Custom hook to get DVLA data.
+10. Integrated the DVSA MOT History API with graphs and defects.
+11. Added one-click PDF report download.
+12. Removed the inaccurate placeholder car image.

@@ -77,11 +77,21 @@ function Garage() {
   return (
     <div className="min-h-screen bg-gray-50 md:p-4">
       <div className="max-w-4xl mx-auto bg-white rounded-lg md:shadow-md p-6">
-        <div className="flex items-center mb-6">
-          <FaCar className="text-blue-600 text-3xl mr-3" />
-          <h2 className="text-2xl sm:text-3xl font-bold text-gray-800">
-            Your Garage
-          </h2>
+        <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center">
+            <FaCar className="text-blue-600 text-3xl mr-3" />
+            <h2 className="text-2xl sm:text-3xl font-bold text-gray-800">
+              Your Garage
+            </h2>
+          </div>
+          {import.meta.env.DEV && (
+            <Link
+              to="/preview"
+              className="rounded-md bg-gray-900 px-3 py-2 text-sm font-medium text-white transition-colors hover:bg-gray-800"
+            >
+              Preview sample report
+            </Link>
+          )}
         </div>
 
         <div className="bg-blue-50 p-4 rounded-lg mb-6">
