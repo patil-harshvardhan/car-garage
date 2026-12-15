@@ -52,12 +52,22 @@ export function parseMotDate(value) {
     return Number.isNaN(value.getTime()) ? null : value;
   }
 
-  const cleaned = String(value).trim().replace(/\./g, "-");
+  const cleaned = String(value).trim();
   if (!cleaned) return null;
 
-  const normalised = cleaned.includes("T")
-    ? cleaned
-    : cleaned.replace(" ", "T");
+  // Normalise dotted dates (e.g. "2016.03.18") without stripping dots from
+  // ISO timestamps (e.g. "2026-05-27T12:07:52.000Z"), where the dot is part
+  // of the milliseconds and replacing it would produce an invalid date.
+  const timeIndex = cleaned.search(/[T ]/);
+  let normalised;
+  if (timeIndex === -1) {
+    normalised = cleaned.replace(/\./g, "-");
+  } else {
+    const datePart = cleaned.slice(0, timeIndex).replace(/\./g, "-");
+    const separator = cleaned[timeIndex] === " " ? "T" : cleaned[timeIndex];
+    const timePart = cleaned.slice(timeIndex + 1);
+    normalised = `${datePart}${separator}${timePart}`;
+  }
   const date = new Date(normalised);
 
   return Number.isNaN(date.getTime()) ? null : date;

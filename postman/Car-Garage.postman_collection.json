@@ -1,0 +1,400 @@
+{
+  "info": {
+    "_postman_id": "c9a1f6e2-4b7d-4c2e-9a51-0d8f3b2c7e10",
+    "name": "Car Garage API",
+    "description": "API collection for the Car Garage app, populated with real responses captured from production (https://car-garage-bay.vercel.app).\n\nChange the `baseUrl` collection variable to test locally (e.g. http://localhost:5173). Both endpoints are server-side proxies; API keys and OAuth credentials are held by the server and must not be sent from Postman.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Vehicle Enquiry (DVLA)",
+      "description": "Proxies the DVLA Vehicle Enquiry API to return vehicle details, tax status and MOT status.",
+      "item": [
+        {
+          "name": "Get vehicle details",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Response is JSON\", () => {",
+                  "  pm.response.to.have.header(\"Content-Type\");",
+                  "  pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\");",
+                  "});",
+                  "pm.test(\"Returns registration\", () => {",
+                  "  const data = pm.response.json();",
+                  "  pm.expect(data.registrationNumber).to.be.a(\"string\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"registrationNumber\": \"{{registrationNumber}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/vehicle-enquiry/v1/vehicles",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "vehicle-enquiry",
+                "v1",
+                "vehicles"
+              ]
+            },
+            "description": "Looks up DVLA vehicle details for a UK registration number.\n\nBody:\n- `registrationNumber` (string, required)\n\nErrors are returned in JSON API format: `{ \"errors\": [{ status, code, title, detail }] }`."
+          },
+          "response": [
+            {
+              "name": "200 OK - AB12CDE",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"registrationNumber\": \"AB12CDE\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "https://car-garage-bay.vercel.app/api/vehicle-enquiry/v1/vehicles"
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                },
+                {
+                  "key": "Access-Control-Allow-Origin",
+                  "value": "*"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"registrationNumber\": \"AB12CDE\",\n  \"taxStatus\": \"Taxed\",\n  \"taxDueDate\": \"2027-12-01\",\n  \"motStatus\": \"Valid\",\n  \"make\": \"VAUXHALL\",\n  \"yearOfManufacture\": 2017,\n  \"engineCapacity\": 1399,\n  \"co2Emissions\": 128,\n  \"fuelType\": \"PETROL\",\n  \"markedForExport\": false,\n  \"colour\": \"WHITE\",\n  \"typeApproval\": \"M1\",\n  \"dateOfLastV5CIssued\": \"2025-04-25\",\n  \"motExpiryDate\": \"2027-06-11\",\n  \"wheelplan\": \"2 AXLE RIGID BODY\",\n  \"monthOfFirstRegistration\": \"2017-06\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Get vehicle details - invalid registration (error)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"Error body contains errors array\", () => {",
+                  "  const data = pm.response.json();",
+                  "  pm.expect(data.errors).to.be.an(\"array\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"registrationNumber\": \"INVALID123\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/vehicle-enquiry/v1/vehicles",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "vehicle-enquiry",
+                "v1",
+                "vehicles"
+              ]
+            },
+            "description": "Example error case showing the JSON API error shape."
+          },
+          "response": [
+            {
+              "name": "400 Bad Request - INVALID123",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"registrationNumber\": \"INVALID123\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "https://car-garage-bay.vercel.app/api/vehicle-enquiry/v1/vehicles"
+                }
+              },
+              "status": "Bad Request",
+              "code": 400,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                },
+                {
+                  "key": "Access-Control-Allow-Origin",
+                  "value": "*"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"errors\": [\n    {\n      \"status\": \"400\",\n      \"code\": \"400\",\n      \"title\": \"Bad Request\",\n      \"detail\": \"Invalid format for field - vehicle registration number\"\n    }\n  ]\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "MOT History (DVSA)",
+      "description": "Proxies the DVSA MOT History API using server-side OAuth2 client credentials and API key. Returns full MOT test history, mileage and defects.",
+      "item": [
+        {
+          "name": "Get MOT history",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Response is JSON\", () => {",
+                  "  pm.response.to.have.header(\"Content-Type\");",
+                  "  pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\");",
+                  "});",
+                  "pm.test(\"Returns MOT tests\", () => {",
+                  "  const data = pm.response.json();",
+                  "  pm.expect(data.motTests).to.be.an(\"array\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"registrationNumber\": \"{{registrationNumber}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/mot-history",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "mot-history"
+              ]
+            },
+            "description": "Fetches MOT history for a UK registration number.\n\nBody:\n- `registrationNumber` (string, required)\n\nPossible errors:\n- 400 - registration required (`MOT_REG_MISSING`)\n- 404 - no MOT history found (`MOT_NOT_FOUND`)\n- 429 - rate limit (`MOT_RATE_LIMITED`)\n- 502 - auth/network failure (`MOT_AUTH_FAILED`, `MOT_UNAUTHORISED`, `MOT_UNREACHABLE`)\n- 503 - MOT credentials not configured (`MOT_CONFIG_MISSING`)\n- 500 - unexpected error\n\nErrors: `{ \"errors\": [{ status, code, title, detail }] }`."
+          },
+          "response": [
+            {
+              "name": "200 OK - AB12CDE",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"registrationNumber\": \"AB12CDE\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "https://car-garage-bay.vercel.app/api/mot-history"
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                },
+                {
+                  "key": "Access-Control-Allow-Origin",
+                  "value": "*"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"registration\": \"AB12CDE\",\n  \"make\": \"VAUXHALL\",\n  \"model\": \"ASTRA\",\n  \"firstUsedDate\": \"2017-06-19\",\n  \"fuelType\": \"Petrol\",\n  \"primaryColour\": \"White\",\n  \"registrationDate\": \"2017-06-19\",\n  \"manufactureDate\": \"2017-06-19\",\n  \"engineSize\": \"1399\",\n  \"hasOutstandingRecall\": \"Unknown\",\n  \"motTests\": [\n    {\n      \"registrationAtTimeOfTest\": \"AB12CDE\",\n      \"motTestNumber\": \"751581869167\",\n      \"completedDate\": \"2026-05-27T12:07:52.000Z\",\n      \"expiryDate\": \"2027-06-11\",\n      \"odometerValue\": \"43244\",\n      \"odometerUnit\": \"MI\",\n      \"odometerResultType\": \"READ\",\n      \"testResult\": \"PASSED\",\n      \"dataSource\": \"DVSA\",\n      \"defects\": []\n    },\n    {\n      \"registrationAtTimeOfTest\": \"AB12CDE\",\n      \"motTestNumber\": \"399065147408\",\n      \"completedDate\": \"2025-05-28T13:49:23.000Z\",\n      \"expiryDate\": \"2026-06-11\",\n      \"odometerValue\": \"38256\",\n      \"odometerUnit\": \"MI\",\n      \"odometerResultType\": \"READ\",\n      \"testResult\": \"PASSED\",\n      \"dataSource\": \"DVSA\",\n      \"defects\": [\n        {\n          \"dangerous\": false,\n          \"text\": \"Nearside Front Tyre worn close to legal limit/worn on edge (5.2.3 (e))\",\n          \"type\": \"ADVISORY\"\n        }\n      ]\n    },\n    {\n      \"registrationAtTimeOfTest\": \"AB12CDE\",\n      \"motTestNumber\": \"983820895402\",\n      \"completedDate\": \"2024-05-28T13:57:00.000Z\",\n      \"expiryDate\": \"2025-06-11\",\n      \"odometerValue\": \"32841\",\n      \"odometerUnit\": \"MI\",\n      \"odometerResultType\": \"READ\",\n      \"testResult\": \"PASSED\",\n      \"dataSource\": \"DVSA\",\n      \"defects\": []\n    },\n    {\n      \"registrationAtTimeOfTest\": \"AB12CDE\",\n      \"motTestNumber\": \"570648374309\",\n      \"completedDate\": \"2023-06-01T11:24:38.000Z\",\n      \"expiryDate\": \"2024-06-11\",\n      \"odometerValue\": \"27438\",\n      \"odometerUnit\": \"MI\",\n      \"odometerResultType\": \"READ\",\n      \"testResult\": \"PASSED\",\n      \"dataSource\": \"DVSA\",\n      \"defects\": []\n    },\n    {\n      \"registrationAtTimeOfTest\": \"AB12CDE\",\n      \"motTestNumber\": \"392258198333\",\n      \"completedDate\": \"2023-05-31T14:01:06.000Z\",\n      \"expiryDate\": null,\n      \"odometerValue\": \"27437\",\n      \"odometerUnit\": \"MI\",\n      \"odometerResultType\": \"READ\",\n      \"testResult\": \"FAILED\",\n      \"dataSource\": \"DVSA\",\n      \"defects\": [\n        {\n          \"dangerous\": false,\n          \"text\": \"Nearside Rear Position lamp not working (4.2.1 (a) (ii))\",\n          \"type\": \"MAJOR\"\n        },\n        {\n          \"dangerous\": false,\n          \"text\": \"Nearside Rear Stop lamp(s) not working (4.3.1 (a) (ii))\",\n          \"type\": \"MAJOR\"\n        },\n        {\n          \"dangerous\": false,\n          \"text\": \"Nearside Rear Direction indicator not working (4.4.1 (a) (ii))\",\n          \"type\": \"MAJOR\"\n        }\n      ]\n    },\n    {\n      \"registrationAtTimeOfTest\": \"AB12CDE\",\n      \"motTestNumber\": \"348757690490\",\n      \"completedDate\": \"2022-06-01T13:58:57.000Z\",\n      \"expiryDate\": \"2023-06-11\",\n      \"odometerValue\": \"23117\",\n      \"odometerUnit\": \"MI\",\n      \"odometerResultType\": \"READ\",\n      \"testResult\": \"PASSED\",\n      \"dataSource\": \"DVSA\",\n      \"defects\": []\n    },\n    {\n      \"registrationAtTimeOfTest\": \"AB12CDE\",\n      \"motTestNumber\": \"944015842085\",\n      \"completedDate\": \"2021-06-01T11:03:00.000Z\",\n      \"expiryDate\": \"2022-06-11\",\n      \"odometerValue\": \"18457\",\n      \"odometerUnit\": \"MI\",\n      \"odometerResultType\": \"READ\",\n      \"testResult\": \"PASSED\",\n      \"dataSource\": \"DVSA\",\n      \"defects\": []\n    },\n    {\n      \"registrationAtTimeOfTest\": \"AB12CDE\",\n      \"motTestNumber\": \"738147580681\",\n      \"completedDate\": \"2020-06-12T11:43:33.000Z\",\n      \"expiryDate\": \"2021-06-11\",\n      \"odometerValue\": \"15191\",\n      \"odometerUnit\": \"MI\",\n      \"odometerResultType\": \"READ\",\n      \"testResult\": \"PASSED\",\n      \"dataSource\": \"DVSA\",\n      \"defects\": []\n    },\n    {\n      \"registrationAtTimeOfTest\": \"AB12CDE\",\n      \"motTestNumber\": \"405511442202\",\n      \"completedDate\": \"2020-06-11T05:38:46.000Z\",\n      \"expiryDate\": \"2020-12-18\",\n      \"odometerValue\": null,\n      \"odometerUnit\": null,\n      \"odometerResultType\": \"UNREADABLE\",\n      \"testResult\": \"PASSED\",\n      \"dataSource\": \"DVSA\",\n      \"defects\": [\n        {\n          \"dangerous\": false,\n          \"text\": \"COVID-19 6 MONTH EXTENSION\",\n          \"type\": \"ADVISORY\"\n        }\n      ]\n    }\n  ]\n}"
+            }
+          ]
+        },
+        {
+          "name": "Get MOT history - missing registration (error)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"Error code is MOT_REG_MISSING\", () => {",
+                  "  const data = pm.response.json();",
+                  "  pm.expect(data.errors[0].code).to.eql(\"MOT_REG_MISSING\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"registrationNumber\": \"\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/mot-history",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "mot-history"
+              ]
+            },
+            "description": "Validation error when no registration number is provided."
+          },
+          "response": [
+            {
+              "name": "400 Bad Request - missing registration",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"registrationNumber\": \"\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "https://car-garage-bay.vercel.app/api/mot-history"
+                }
+              },
+              "status": "Bad Request",
+              "code": 400,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                },
+                {
+                  "key": "Access-Control-Allow-Origin",
+                  "value": "*"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"errors\": [\n    {\n      \"status\": \"400\",\n      \"code\": \"MOT_REG_MISSING\",\n      \"title\": \"Registration required\",\n      \"detail\": \"Provide a vehicle registration number.\"\n    }\n  ]\n}"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "https://car-garage-bay.vercel.app",
+      "type": "string",
+      "description": "Prod base URL. For local dev use http://localhost:5173."
+    },
+    {
+      "key": "registrationNumber",
+      "value": "AB12CDE",
+      "type": "string",
+      "description": "UK vehicle registration number to look up. Defaults to AB12CDE, a real vehicle with DVLA and MOT data."
+    }
+  ]
+}
