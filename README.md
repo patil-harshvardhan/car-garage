@@ -54,12 +54,16 @@ npm run dev
 
 In development, a sample report is available at `/preview` and is also linked
 from the Garage page. It uses realistic fixtures so you can inspect the charts,
-colour coding and PDF download without DVLA or DVSA credentials. The route is
-gated by `import.meta.env.DEV` and is excluded from production builds.
+colour coding and PDF download without DVLA or DVSA credentials. Use the toggle
+in the header to switch between the Ford and BMW samples (or open
+`/preview?sample=bmw` directly); the BMW sample shows the estimated model info
+section. The route is gated by `import.meta.env.DEV` and is excluded from
+production builds.
 
 ```bash
 npm run dev
 # open http://localhost:5173/preview
+# BMW sample: http://localhost:5173/preview?sample=bmw
 ```
 
 ### PDF report
