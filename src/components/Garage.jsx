@@ -2,46 +2,60 @@ import React, { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import useFetchRegistration from "./hooks/useFetchRegistration";
 import Error from "./Error";
-import { FaPlus, FaTrash, FaCheck, FaInfoCircle, FaCar } from "react-icons/fa";
+import {
+  FaPlus,
+  FaTrash,
+  FaCheck,
+  FaInfoCircle,
+  FaCar,
+  FaExternalLinkAlt,
+} from "react-icons/fa";
 import Loader from "./Loader";
+import ShortlistCompare from "./ShortlistCompare";
+import {
+  SHORTLIST_MARKERS,
+  checkedMarkerCount,
+  listingUrlHref,
+  loadGarageVehicles,
+  normaliseListingUrl,
+  normaliseShortlist,
+  saveGarageVehicles,
+} from "../utils/shortlist";
 
 function Garage() {
-  const [vehicles, setVehicles] = useState(
-    localStorage.getItem("garage-vehicles")
-      ? JSON.parse(localStorage.getItem("garage-vehicles"))
-      : []
-  );
+  const [vehicles, setVehicles] = useState(loadGarageVehicles);
   const [newRegistration, setNewRegistration] = useState("");
+  const [newListingUrl, setNewListingUrl] = useState("");
   const [selectedVehicle, setSelectedVehicle] = useState(null);
   const { error, fetchCarDetails, loading } = useFetchRegistration();
 
-  // Load vehicles from localStorage on component mount
-  useEffect(() => {
-    const savedVehicles = localStorage.getItem("garage-vehicles");
-    if (savedVehicles) {
-      setVehicles(JSON.parse(savedVehicles));
-    }
-  }, []);
-
   // Save vehicles to localStorage whenever they change
   useEffect(() => {
-    const storedVehicles =
-      JSON.parse(localStorage.getItem("garage-vehicles")) || [];
-    storedVehicles.push(vehicles);
-    localStorage.setItem("garage-vehicles", JSON.stringify(vehicles));
+    saveGarageVehicles(vehicles);
   }, [vehicles]);
 
   // Add new car to the garage
   const addCar = async () => {
     if (!newRegistration.trim() || loading) return;
 
-    const carDetails = await fetchCarDetails(newRegistration);
+    const registration = newRegistration.trim().toUpperCase();
+    const carDetails = await fetchCarDetails(registration);
     const existingVehicle = vehicles.find(
-      (vehicle) => vehicle.registrationNumber === newRegistration
+      (vehicle) => vehicle.registrationNumber === registration
     );
     if (carDetails && !existingVehicle) {
-      setVehicles([...vehicles, carDetails]);
+      const listingUrl = newListingUrl.trim()
+        ? normaliseListingUrl(newListingUrl)
+        : "";
+      setVehicles([
+        ...vehicles,
+        {
+          ...carDetails,
+          shortlist: normaliseShortlist({ listingUrl }),
+        },
+      ]);
       setNewRegistration("");
+      setNewListingUrl("");
     }
   };
 
@@ -112,12 +126,22 @@ function Garage() {
                 disabled={loading}
               />
             </div>
+            <div className="relative flex-grow">
+              <input
+                type="url"
+                placeholder="Auto Trader listing link (optional)"
+                value={newListingUrl}
+                onChange={(e) => setNewListingUrl(e.target.value)}
+                className="w-full border border-gray-300 p-3 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all"
+                disabled={loading}
+              />
+            </div>
             <button
               onClick={addCar}
               disabled={!newRegistration.trim() || loading}
-              className={`flex items-center justify-center px-4 py-3 rounded-md text-white font-medium transition-colors ${
+              className={`flex items-center justify-center rounded-md px-4 py-3 font-medium text-white transition-colors sm:shrink-0 ${
                 !newRegistration.trim() || loading
-                  ? "bg-gray-400 cursor-not-allowed"
+                  ? "cursor-not-allowed bg-gray-400"
                   : "bg-blue-600 hover:bg-blue-700"
               }`}
             >
@@ -146,61 +170,96 @@ function Garage() {
             </h3>
             <div className="bg-gray-50 rounded-lg overflow-hidden">
               <ul className="divide-y divide-gray-200">
-                {vehicles.map((vehicle) => (
-                  <li
-                    key={vehicle.registrationNumber}
-                    className={`transition-colors ${
-                      selectedVehicle?.registrationNumber ===
-                      vehicle.registrationNumber
-                        ? "bg-blue-50"
-                        : "hover:bg-gray-100"
-                    }`}
-                  >
-                    <div className="p-4 flex flex-col sm:flex-row sm:items-center justify-between">
-                      <div className="flex-grow mb-2 sm:mb-0">
-                        <div className="font-medium">
-                          {vehicle.make} {vehicle.model || ""}
+                {vehicles.map((vehicle) => {
+                  const shortlist = normaliseShortlist(vehicle.shortlist);
+                  const listingHref = listingUrlHref(shortlist.listingUrl);
+                  const markerCount = checkedMarkerCount(shortlist);
+                  const notePreview = shortlist.notes.trim().replace(/\s+/g, " ");
+
+                  return (
+                    <li
+                      key={vehicle.registrationNumber}
+                      className={`transition-colors ${
+                        selectedVehicle?.registrationNumber ===
+                        vehicle.registrationNumber
+                          ? "bg-blue-50"
+                          : "hover:bg-gray-100"
+                      }`}
+                    >
+                      <div className="flex flex-col justify-between p-4 sm:flex-row sm:items-center">
+                        <div className="mb-2 flex-grow sm:mb-0">
+                          <div className="font-medium">
+                            {vehicle.make} {vehicle.model || ""}
+                          </div>
+                          <div className="text-sm text-gray-500">
+                            {vehicle.registrationNumber} •{" "}
+                            {vehicle.yearOfManufacture || "N/A"}
+                          </div>
+                          {(listingHref || markerCount > 0 || notePreview) && (
+                            <div className="mt-1.5 flex flex-wrap items-center gap-2 text-xs text-gray-500">
+                              {listingHref ? (
+                                <a
+                                  href={listingHref}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className="inline-flex items-center font-medium text-blue-600 hover:text-blue-800"
+                                >
+                                  Auto Trader
+                                  <FaExternalLinkAlt className="ml-1" size={9} />
+                                </a>
+                              ) : null}
+                              {markerCount > 0 ? (
+                                <span className="rounded bg-green-100 px-1.5 py-0.5 font-medium text-green-700">
+                                  {markerCount}/{SHORTLIST_MARKERS.length} markers
+                                </span>
+                              ) : null}
+                              {notePreview ? (
+                                <span
+                                  className="inline-block max-w-[260px] truncate"
+                                  title={shortlist.notes}
+                                >
+                                  {notePreview}
+                                </span>
+                              ) : null}
+                            </div>
+                          )}
                         </div>
-                        <div className="text-gray-500 text-sm">
-                          {vehicle.registrationNumber} •{" "}
-                          {vehicle.yearOfManufacture || "N/A"}
+                        <div className="flex flex-wrap gap-2">
+                          <button
+                            onClick={() =>
+                              handleSelectVehicle(vehicle.registrationNumber)
+                            }
+                            className={`flex items-center rounded px-3 py-1 text-sm ${
+                              selectedVehicle?.registrationNumber ===
+                              vehicle.registrationNumber
+                                ? "bg-blue-600 text-white"
+                                : "bg-gray-200 text-gray-700 hover:bg-gray-300"
+                            }`}
+                          >
+                            <FaCheck className="mr-1" size={12} />
+                            Select
+                          </button>
+                          <Link
+                            to={`/car/${vehicle.registrationNumber}`}
+                            className="flex items-center rounded bg-green-600 px-3 py-1 text-sm text-white hover:bg-green-700"
+                          >
+                            <FaInfoCircle className="mr-1" size={12} />
+                            Report &amp; shortlist
+                          </Link>
+                          <button
+                            onClick={() =>
+                              removeVehicle(vehicle.registrationNumber)
+                            }
+                            className="flex items-center rounded bg-red-600 px-3 py-1 text-sm text-white hover:bg-red-700"
+                          >
+                            <FaTrash className="mr-1" size={12} />
+                            Remove
+                          </button>
                         </div>
                       </div>
-                      <div className="flex flex-wrap gap-2">
-                        <button
-                          onClick={() =>
-                            handleSelectVehicle(vehicle.registrationNumber)
-                          }
-                          className={`text-sm px-3 py-1 rounded flex items-center ${
-                            selectedVehicle?.registrationNumber ===
-                            vehicle.registrationNumber
-                              ? "bg-blue-600 text-white"
-                              : "bg-gray-200 text-gray-700 hover:bg-gray-300"
-                          }`}
-                        >
-                          <FaCheck className="mr-1" size={12} />
-                          Select
-                        </button>
-                        <Link
-                          to={`/car/${vehicle.registrationNumber}`}
-                          className="text-sm bg-green-600 text-white px-3 py-1 rounded flex items-center hover:bg-green-700"
-                        >
-                          <FaInfoCircle className="mr-1" size={12} />
-                          Details
-                        </Link>
-                        <button
-                          onClick={() =>
-                            removeVehicle(vehicle.registrationNumber)
-                          }
-                          className="text-sm bg-red-600 text-white px-3 py-1 rounded flex items-center hover:bg-red-700"
-                        >
-                          <FaTrash className="mr-1" size={12} />
-                          Remove
-                        </button>
-                      </div>
-                    </div>
-                  </li>
-                ))}
+                    </li>
+                  );
+                })}
               </ul>
             </div>
           </div>
@@ -241,6 +300,8 @@ function Garage() {
             </div>
           </div>
         )}
+
+        <ShortlistCompare vehicles={vehicles} />
       </div>
     </div>
   );
