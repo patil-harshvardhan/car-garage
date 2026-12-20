@@ -6,6 +6,7 @@ import { FaArrowLeft } from "react-icons/fa";
 import Error from "./Error";
 import Loader from "./Loader";
 import VehicleReport from "./VehicleReport";
+import ShortlistEditor from "./ShortlistEditor";
 
 function CarDetails() {
   const { registrationNumber } = useParams();
@@ -67,6 +68,9 @@ function CarDetails() {
           </button>
         }
       />
+      <div className="mx-auto mt-6 max-w-5xl">
+        <ShortlistEditor vehicle={data} />
+      </div>
     </div>
   );
 }
