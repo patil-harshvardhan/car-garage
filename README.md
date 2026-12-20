@@ -1,8 +1,9 @@
 # Car Garage
 
-A UK vehicle lookup and report app built with React + Vite. Enter a registration
-to see DVLA vehicle details, full DVSA MOT history, mileage and pass/fail graphs,
-and download the whole report as a PDF.
+A UK vehicle lookup and shortlisting app built with React + Vite. Enter a
+registration to see DVLA vehicle details, full DVSA MOT history, mileage and
+pass/fail graphs, download the report as a PDF, and shortlist candidates with
+Auto Trader links, notes and checklists.
 
 [**View Project Live**](https://car-garage-bay.vercel.app/)
 
@@ -10,6 +11,12 @@ and download the whole report as a PDF.
 
 - DVLA vehicle details: fuel, engine, weight, CO2, colour, tax, V5C dates.
 - Full DVSA MOT history: every test, result, mileage and recorded defect.
+- Estimated BMW model info: series/badge, chassis, engine code, powertrain and
+  common engine/chassis issues for BMWs, with single or possible-match
+  confidence. Derived from DVLA/MOT data, not a VIN.
+- Garage shortlist: save vehicles locally, attach an Auto Trader listing link,
+  add comparison notes and toggle checkable markers (full service history,
+  2 keys, clean MOT history and more), then compare saved cars side by side.
 - Graphical report:
   - Mileage over time (green pass / red fail markers, mileage drops flagged).
   - Pass/fail results by year.
@@ -19,6 +26,7 @@ and download the whole report as a PDF.
   - Real, selectable text (not a screenshot), with clean page breaks.
   - Manufacturer logo from the car-logos-dataset, with a safe fallback.
   - Charts are embedded as images; all labels, values and test rows are text.
+  - Includes the estimated BMW model info section when applicable.
 - Mobile-friendly, with loading and error states for each API.
 
 ## The Task
@@ -107,6 +115,18 @@ If the MOT credentials are missing, the MOT section shows a clear
 - `vite.config.mjs` mirrors the MOT endpoint for local development, so
   `npm run dev` works without `vercel dev`.
 - `src/utils/mot.js` normalises the response and computes the report statistics.
+- `src/utils/bmwSpec.js` matches BMW model descriptions against the reference
+  data in `src/data/bmwModels.js`, filters by fuel/year/capacity and aggregates
+  engine/chassis issues. It also handles bare numeric DVSA models (`420` →
+  `420i`, `318` → `318i`) and falls back to MOT engine size when DVLA capacity
+  is missing. `src/components/BmwModelSection.jsx` renders the estimate on
+  screen and `src/pdf/ReportDocument.jsx` includes it in the PDF.
+- `src/utils/shortlist.js` normalises and persists per-vehicle shortlist
+  metadata (Auto Trader link, notes and checkable markers) in `localStorage`
+  under `garage-vehicles`, with URL validation and upsert helpers.
+  `src/components/ShortlistEditor.jsx` hydrates the saved shortlist by
+  registration so editing notes/markers never overwrites the listing link, and
+  `src/components/ShortlistCompare.jsx` renders the side-by-side comparison.
 - `src/utils/downloadPdf.js` captures the three chart plots and builds the PDF
   with `src/pdf/ReportDocument.jsx`. The renderer is loaded on demand.
 
@@ -115,6 +135,12 @@ If the MOT credentials are missing, the MOT section shows a clear
 - [MOT history report and PDF verification](open-code-docs/mot-history-report-and-pdf.md)
   — how the report and PDF are built, the decisions behind them, and the checks
   used to verify pagination, selectable text and layout.
+- [BMW model information](open-code-docs/bmw-model-info.md) — how the estimated
+  BMW model/chassis/engine info is derived, matched and surfaced on screen and
+  in the PDF.
+- [Auto Trader shortlist](open-code-docs/auto-trader-shortlist.md) — how listing
+  links, notes, markers and the garage comparison view are stored and
+  implemented.
 
 ## Fixes done and Updates
 
@@ -132,3 +158,7 @@ If the MOT credentials are missing, the MOT section shows a clear
 10. Integrated the DVSA MOT History API with graphs and defects.
 11. Added one-click PDF report download.
 12. Removed the inaccurate placeholder car image.
+13. Added estimated BMW model info, including bare numeric DVSA badge matching
+    and the PDF section.
+14. Added Auto Trader shortlist links, comparison notes, checkable markers and
+    the garage compare view.
