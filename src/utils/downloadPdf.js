@@ -45,6 +45,7 @@ export async function downloadPdf({
   vehicle,
   mot,
   motError = null,
+  bmwInfo = null,
   root,
   filename,
 }) {
@@ -75,6 +76,7 @@ export async function downloadPdf({
     vehicle,
     mot,
     motError,
+    bmwInfo,
     logo,
     charts,
     generatedAt: new Date().toLocaleString("en-GB"),

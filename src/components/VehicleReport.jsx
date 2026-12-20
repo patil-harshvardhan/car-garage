@@ -1,4 +1,4 @@
-import React, { useMemo, useRef, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import {
   FaCar,
   FaCheckCircle,
@@ -14,6 +14,7 @@ import {
   FaCalendarAlt,
 } from "react-icons/fa";
 import MotSection from "./mot/MotSection";
+import BmwModelSection from "./BmwModelSection";
 import BrandLogo from "./BrandLogo";
 import { downloadPdf } from "../utils/downloadPdf";
 import { normaliseMotHistory } from "../utils/mot";
@@ -35,6 +36,52 @@ export default function VehicleReport({
     [mot]
   );
 
+  const bmwInput = useMemo(() => {
+    const isBmw =
+      String(vehicle?.make || "").trim().toUpperCase() === "BMW";
+    if (!isBmw) return null;
+
+    return {
+      make: vehicle.make,
+      model: [
+        ...new Set(
+          [vehicle.model, normalisedMot?.vehicle?.model]
+            .map((value) => String(value || "").trim())
+            .filter(Boolean)
+        ),
+      ].join(" "),
+      year: vehicle.yearOfManufacture,
+      manufactureDate: normalisedMot?.vehicle?.manufactureDate,
+      fuelType: vehicle.fuelType || normalisedMot?.vehicle?.fuelType,
+      engineCapacity:
+        vehicle.engineCapacity ??
+        (Number(normalisedMot?.vehicle?.engineSize) || undefined),
+    };
+  }, [vehicle, normalisedMot]);
+
+  const [bmwInfo, setBmwInfo] = useState(null);
+
+  useEffect(() => {
+    if (!bmwInput) {
+      setBmwInfo(null);
+      return;
+    }
+
+    let cancelled = false;
+    import("../utils/bmwSpec")
+      .then(({ getBmwInfo }) => {
+        if (!cancelled) setBmwInfo(getBmwInfo(bmwInput));
+      })
+      .catch((err) => {
+        console.warn("BMW model info unavailable:", err);
+        if (!cancelled) setBmwInfo(null);
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [bmwInput]);
+
   const handleDownloadPdf = async () => {
     if (!reportRef.current || pdfDisabled) return;
 
@@ -45,10 +92,21 @@ export default function VehicleReport({
         requestAnimationFrame(() => requestAnimationFrame(resolve))
       );
 
+      let resolvedBmwInfo = bmwInfo;
+      if (bmwInput && !resolvedBmwInfo) {
+        try {
+          const { getBmwInfo } = await import("../utils/bmwSpec");
+          resolvedBmwInfo = getBmwInfo(bmwInput);
+        } catch (err) {
+          console.warn("BMW model info unavailable:", err);
+        }
+      }
+
       await downloadPdf({
         vehicle,
         mot: normalisedMot,
         motError,
+        bmwInfo: resolvedBmwInfo,
         root: reportRef.current,
         filename,
       });
@@ -194,6 +252,8 @@ export default function VehicleReport({
             </div>
           </div>
         </div>
+
+        <BmwModelSection bmwInfo={bmwInfo} />
 
         <MotSection
           mot={normalisedMot}

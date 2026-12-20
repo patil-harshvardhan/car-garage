@@ -358,6 +358,100 @@ const styles = StyleSheet.create({
     marginTop: 2,
   },
 
+  bmwPanel: {
+    marginTop: 16,
+    borderWidth: 1,
+    borderColor: "#bfdbfe",
+    borderRadius: 4,
+    backgroundColor: COLORS.blueBg,
+    padding: 10,
+  },
+  bmwHeader: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    marginBottom: 8,
+  },
+  bmwTitle: { fontSize: 12, fontWeight: "bold", color: COLORS.ink },
+  bmwTag: {
+    borderRadius: 8,
+    paddingTop: 2.75,
+    paddingBottom: 1.25,
+    paddingHorizontal: 7,
+    backgroundColor: "#dbeafe",
+  },
+  bmwTagText: {
+    fontSize: 6.5,
+    fontWeight: "bold",
+    color: "#1e40af",
+    lineHeight: 1.35,
+  },
+  bmwGrid: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    justifyContent: "space-between",
+  },
+  bmwTile: {
+    width: "48.5%",
+    backgroundColor: "#ffffff",
+    borderRadius: 3,
+    padding: 7,
+    marginBottom: 6,
+  },
+  bmwTileLabel: { fontSize: 6.5, color: COLORS.muted, marginBottom: 2 },
+  bmwTileValue: { fontSize: 9.5, fontWeight: "bold", color: COLORS.ink },
+  bmwNotice: {
+    borderWidth: 1,
+    borderColor: "#fde68a",
+    backgroundColor: COLORS.amberBg,
+    borderRadius: 3,
+    padding: 7,
+    marginTop: 2,
+    marginBottom: 6,
+  },
+  bmwNoticeTitle: {
+    fontSize: 7.5,
+    fontWeight: "bold",
+    color: COLORS.amberText,
+    marginBottom: 2,
+  },
+  bmwNoticeText: { fontSize: 7.5, color: COLORS.amberText, marginBottom: 1 },
+  bmwIssueGroup: {
+    backgroundColor: "#ffffff",
+    borderRadius: 3,
+    padding: 8,
+    marginTop: 6,
+  },
+  bmwGroupTitle: {
+    fontSize: 8.5,
+    fontWeight: "bold",
+    color: COLORS.ink,
+    marginBottom: 5,
+  },
+  bmwIssueRow: {
+    flexDirection: "row",
+    alignItems: "flex-start",
+    marginBottom: 5,
+  },
+  bmwSeverity: {
+    width: 46,
+    borderRadius: 2,
+    paddingTop: 2.75,
+    paddingBottom: 1.25,
+    marginRight: 5,
+    alignItems: "center",
+  },
+  bmwSeverityText: { fontSize: 5.5, fontWeight: "bold", lineHeight: 1.35 },
+  bmwIssueBody: { flex: 1 },
+  bmwIssueTitle: { fontSize: 7.5, fontWeight: "bold", color: COLORS.ink },
+  bmwIssueDetail: {
+    fontSize: 7,
+    color: COLORS.body,
+    lineHeight: 1.35,
+    marginTop: 1,
+  },
+  bmwFootnote: { fontSize: 6.5, color: COLORS.muted, marginTop: 7 },
+
   emptyPanel: {
     borderWidth: 1,
     borderStyle: "dashed",
@@ -524,6 +618,156 @@ function TestEntry({ test }) {
           <Text style={styles.testNumber}>No defects recorded.</Text>
         )}
       </View>
+    </View>
+  );
+}
+
+function formatBmwEngine(engine) {
+  if (!engine) return "Unknown";
+  if (engine.code === "Electric") return "Electric motor";
+  const parts = [engine.code];
+  if (engine.capacityCc) parts.push(`${(engine.capacityCc / 1000).toFixed(1)}L`);
+  if (engine.cylinders) parts.push(`${engine.cylinders}-cyl`);
+  return parts.join(" | ");
+}
+
+function BmwIssueGroup({ title, codeLabel, issues }) {
+  if (!issues?.length) return null;
+
+  return (
+    <View style={styles.bmwIssueGroup}>
+      <Text style={styles.bmwGroupTitle}>
+        {text([title, codeLabel].filter(Boolean).join(" | "))}
+      </Text>
+      {issues.map((item) => {
+        const major = item.severity === "major";
+        return (
+          <View
+            key={`${item.source}-${item.code}-${item.title}`}
+            style={styles.bmwIssueRow}
+            wrap={false}
+          >
+            <View
+              style={[
+                styles.bmwSeverity,
+                { backgroundColor: major ? COLORS.redBg : COLORS.amberBg },
+              ]}
+            >
+              <Text
+                style={[
+                  styles.bmwSeverityText,
+                  { color: major ? COLORS.redText : COLORS.amberText },
+                ]}
+              >
+                {major ? "MAJOR" : "MODERATE"}
+              </Text>
+            </View>
+            <View style={styles.bmwIssueBody}>
+              <Text style={styles.bmwIssueTitle}>{text(item.title)}</Text>
+              <Text style={styles.bmwIssueDetail}>{text(item.detail)}</Text>
+            </View>
+          </View>
+        );
+      })}
+    </View>
+  );
+}
+
+function BmwInfoSection({ bmwInfo }) {
+  if (!bmwInfo) return null;
+
+  const engineIssues = bmwInfo.issues.filter((i) => i.source === "engine");
+  const chassisIssues = bmwInfo.issues.filter((i) => i.source === "chassis");
+  const seriesLabel = bmwInfo.series || bmwInfo.seriesList.join(" / ");
+
+  const fuels = [
+    ...new Set(
+      bmwInfo.candidates.map((candidate) =>
+        candidate.electrified ? "Plug-in hybrid" : candidate.fuel
+      )
+    ),
+  ];
+  const capacity = bmwInfo.engines.find((e) => e.capacityCc)?.capacityCc;
+  const powertrainParts = [fuels.join(" / ")];
+  if (capacity) powertrainParts.push(`${capacity} cc`);
+  if (bmwInfo.detected?.drivetrain) {
+    powertrainParts.push(bmwInfo.detected.drivetrain);
+  }
+
+  const chassisValue =
+    bmwInfo.chassis.length === 1
+      ? `${bmwInfo.chassis[0].code} | ${
+          bmwInfo.detected?.bodyStyle || bmwInfo.chassis[0].bodyStyle
+        }`
+      : bmwInfo.chassis.map((item) => item.code).join(" / ");
+
+  const tiles = [
+    { label: "Model", value: `${seriesLabel} ${bmwInfo.badge}`.trim() },
+    { label: "Chassis", value: chassisValue },
+    {
+      label: "Engine",
+      value: bmwInfo.engines.map(formatBmwEngine).join(" / "),
+    },
+    { label: "Powertrain", value: powertrainParts.join(" | ") },
+  ];
+
+  return (
+    <View style={styles.bmwPanel}>
+      <View style={styles.bmwHeader} wrap={false}>
+        <Text style={styles.bmwTitle}>BMW model info</Text>
+        <View style={styles.bmwTag}>
+          <Text style={styles.bmwTagText}>ESTIMATED FROM REG &amp; MOT DATA</Text>
+        </View>
+      </View>
+
+      <View style={styles.bmwGrid}>
+        {tiles.map((tile) => (
+          <View key={tile.label} style={styles.bmwTile} wrap={false}>
+            <Text style={styles.bmwTileLabel}>{text(tile.label)}</Text>
+            <Text style={styles.bmwTileValue}>{text(tile.value)}</Text>
+          </View>
+        ))}
+      </View>
+
+      {bmwInfo.confidence === "possible" ? (
+        <View style={styles.bmwNotice} wrap={false}>
+          <Text style={styles.bmwNoticeTitle}>
+            Possible matches - the model description/year fits more than one
+            variant:
+          </Text>
+          {bmwInfo.candidates.map((candidate) => (
+            <Text
+              key={`${candidate.series}-${candidate.engine}-${candidate.chassis.join("-")}`}
+              style={styles.bmwNoticeText}
+            >
+              {text(
+                `${candidate.badge} (${
+                  candidate.toYear == null
+                    ? `${candidate.fromYear}-present`
+                    : `${candidate.fromYear}-${candidate.toYear}`
+                }) | ${candidate.engine} | ${candidate.chassis.join(" / ")}`
+              )}
+            </Text>
+          ))}
+        </View>
+      ) : null}
+
+      <BmwIssueGroup
+        title="Engine common issues"
+        codeLabel={bmwInfo.engines.map((e) => e.code).join(" / ")}
+        issues={engineIssues}
+      />
+      <BmwIssueGroup
+        title="Chassis common issues"
+        codeLabel={bmwInfo.chassis.map((c) => c.code).join(" / ")}
+        issues={chassisIssues}
+      />
+
+      <Text style={styles.bmwFootnote}>
+        {text(
+          "Estimated from the model description, year, fuel and engine size - not a VIN build sheet. Factory options, paint and trim codes need a VIN."
+        )}
+      </Text>
     </View>
   );
 }
@@ -757,6 +1001,7 @@ function MotContent({ vehicle, mot, charts, motError }) {
 export default function ReportDocument({
   vehicle,
   mot,
+  bmwInfo = null,
   logo,
   charts = {},
   motError = null,
@@ -888,6 +1133,8 @@ export default function ReportDocument({
             )}
           </Text>
         </View>
+
+        <BmwInfoSection bmwInfo={bmwInfo} />
 
         <View style={styles.section}>
           <Text style={styles.sectionTitle}>MOT history</Text>

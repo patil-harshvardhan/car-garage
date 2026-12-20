@@ -201,3 +201,28 @@ export const sampleMot = {
     },
   ],
 };
+
+export const sampleBmwVehicle = {
+  ...sampleVehicle,
+  registrationNumber: "BM18MWX",
+  make: "BMW",
+  colour: "Grey",
+  fuelType: "Petrol",
+  yearOfManufacture: 2018,
+  engineCapacity: 2998,
+  co2Emissions: 159,
+  monthOfFirstRegistration: "March 2018",
+};
+
+export const sampleBmwMot = {
+  ...sampleMot,
+  registration: "BM18MWX",
+  make: "BMW",
+  model: "440I M SPORT GRAN COUPE",
+  firstUsedDate: "2018.03.22",
+  fuelType: "Petrol",
+  primaryColour: "Grey",
+  registrationDate: "2018.03.22",
+  manufactureDate: "2018.03.01",
+  engineSize: "2998",
+};
