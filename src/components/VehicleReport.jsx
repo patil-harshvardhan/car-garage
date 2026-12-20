@@ -43,11 +43,19 @@ export default function VehicleReport({
 
     return {
       make: vehicle.make,
-      model: normalisedMot?.vehicle?.model || "",
+      model: [
+        ...new Set(
+          [vehicle.model, normalisedMot?.vehicle?.model]
+            .map((value) => String(value || "").trim())
+            .filter(Boolean)
+        ),
+      ].join(" "),
       year: vehicle.yearOfManufacture,
       manufactureDate: normalisedMot?.vehicle?.manufactureDate,
       fuelType: vehicle.fuelType || normalisedMot?.vehicle?.fuelType,
-      engineCapacity: vehicle.engineCapacity,
+      engineCapacity:
+        vehicle.engineCapacity ??
+        (Number(normalisedMot?.vehicle?.engineSize) || undefined),
     };
   }, [vehicle, normalisedMot]);
 

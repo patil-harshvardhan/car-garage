@@ -37,6 +37,20 @@ function containsPhrase(text, phrase) {
   return new RegExp(`(?:^| )${escapeRegex(phrase)}(?= |$)`).test(text);
 }
 
+// DVSA often returns only the numeric model family (e.g. "420" for a 420i,
+// "318" for a 318i). Match a bare numeric token against badges that add a
+// trim suffix; fuel, capacity and year then narrow the candidates.
+function badgeMatches(modelText, badge) {
+  const badgeText = clean(badge);
+  if (!badgeText) return false;
+  if (containsPhrase(modelText, badgeText)) return true;
+
+  const numericBadge = badgeText.match(/^(\d+)([A-Z]+)$/);
+  if (!numericBadge) return false;
+
+  return containsPhrase(modelText, numericBadge[1]);
+}
+
 function normaliseModelText(model) {
   return clean(model)
     .replace(/\bXDRIVE(?=\d)/g, "XDRIVE ")
@@ -78,7 +92,12 @@ function fuelCompatible(row, vehicleFuel) {
   }
   if (row.fuel === "Petrol") {
     if (row.electrified) {
-      return fuel.includes("PETROL") || fuel.includes("HYBRID");
+      return (
+        !fuel.includes("DIESEL") &&
+        (fuel.includes("HYBRID") ||
+          fuel.includes("PLUG") ||
+          fuel.includes("ELECTRIC"))
+      );
     }
     return fuel === "PETROL";
   }
@@ -131,9 +150,7 @@ export function getBmwInfo({
   const bodyStyle = detectBodyStyle(modelText);
   const drivetrain = detectDrivetrain(modelText);
 
-  let rows = BMW_MODELS.filter((row) =>
-    containsPhrase(modelText, clean(row.badge))
-  );
+  let rows = BMW_MODELS.filter((row) => badgeMatches(modelText, row.badge));
   if (rows.length === 0) return null;
 
   // Prefer the most specific badge match: "M2 COMPETITION" beats "M2".
