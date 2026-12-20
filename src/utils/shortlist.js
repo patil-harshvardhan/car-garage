@@ -83,6 +83,13 @@ export function saveGarageVehicles(vehicles) {
   }
 }
 
+export function loadVehicleShortlist(registrationNumber, fallback) {
+  const stored = loadGarageVehicles().find(
+    (vehicle) => vehicle.registrationNumber === registrationNumber
+  );
+  return normaliseShortlist(stored ? stored.shortlist : fallback);
+}
+
 export function saveVehicleShortlist(vehicle, shortlist) {
   if (!vehicle?.registrationNumber) return;
 

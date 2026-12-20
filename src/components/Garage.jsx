@@ -47,13 +47,15 @@ function Garage() {
       const listingUrl = newListingUrl.trim()
         ? normaliseListingUrl(newListingUrl)
         : "";
-      setVehicles([
+      const nextVehicles = [
         ...vehicles,
         {
           ...carDetails,
           shortlist: normaliseShortlist({ listingUrl }),
         },
-      ]);
+      ];
+      saveGarageVehicles(nextVehicles);
+      setVehicles(nextVehicles);
       setNewRegistration("");
       setNewListingUrl("");
     }

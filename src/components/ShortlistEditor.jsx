@@ -8,6 +8,7 @@ import {
 import {
   SHORTLIST_MARKERS,
   listingUrlHref,
+  loadVehicleShortlist,
   normaliseListingUrl,
   normaliseShortlist,
   saveVehicleShortlist,
@@ -15,11 +16,13 @@ import {
 
 export default function ShortlistEditor({ vehicle }) {
   const [shortlist, setShortlist] = useState(() =>
-    normaliseShortlist(vehicle.shortlist)
+    loadVehicleShortlist(vehicle.registrationNumber, vehicle.shortlist)
   );
 
   useEffect(() => {
-    setShortlist(normaliseShortlist(vehicle.shortlist));
+    setShortlist(
+      loadVehicleShortlist(vehicle.registrationNumber, vehicle.shortlist)
+    );
     // Only re-sync when switching to a different vehicle.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [vehicle.registrationNumber]);
